@@ -1,0 +1,12 @@
+{
+  "routes": [
+    { "path": "/", "title": "Waves Beach & Island" },
+    { "path": "/book", "title": "Choose your day — design preview" },
+    { "path": "/staff", "title": "Staff check-in — locked preview" },
+    { "path": "/pass", "title": "Guest pass — not issued" },
+    { "path": "/ar", "title": "Waves — الشاطئ والجزيرة" },
+    { "path": "/ar/book", "title": "اختار يومك — معاينة التصميم" },
+    { "path": "/ar/staff", "title": "تسجيل الوصول — معاينة مقفلة" },
+    { "path": "/ar/pass", "title": "تذكرة الضيف — لم تصدر" }
+  ]
+}
