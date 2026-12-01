@@ -1,0 +1,16 @@
+node_modules
+client/node_modules
+dist
+.manus-webdev
+.git
+.cache
+.env
+.env.*
+*.log
+*.tmp
+brand-assets
+docs
+spec
+tests
+scripts
+.claude

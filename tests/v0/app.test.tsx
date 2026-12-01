@@ -14,13 +14,37 @@ function render(pathname: string) {
   return renderToStaticMarkup(React.createElement(App!, { pathname }));
 }
 
-test('home provides equally identifiable Beach and Island booking entry points', () => {
+test('home provides equally identifiable Beach and Island destination entry points', () => {
   const html = render('/');
-  assert.match(html, /href="\/book\?experience=beach"/);
-  assert.match(html, /href="\/book\?experience=island"/);
+  assert.match(html, /href="\/beach"/);
+  assert.match(html, /href="\/island"/);
   assert.match(html, /Waves Beach/);
   assert.match(html, /Waves Island/);
   assert.match(html, /Photo pending/);
+});
+
+test('choosing either destination opens its own honest detail page and preserves the choice in booking preview', () => {
+  const englishHome = render('/');
+  assert.ok(englishHome.includes('href="/beach"'), 'Beach should lead to its destination details');
+  assert.ok(englishHome.includes('href="/island"'), 'Island should lead to its destination details');
+  const arabicHome = render('/ar');
+  assert.ok(arabicHome.includes('href="/ar/beach"'), 'Arabic Beach should keep its localized route');
+  assert.ok(arabicHome.includes('href="/ar/island"'), 'Arabic Island should keep its localized route');
+
+  const destinations = [
+    { path: '/beach', name: 'Waves Beach', booking: '/book?experience=beach', lang: 'en', dir: 'ltr', pending: 'Details to be confirmed' },
+    { path: '/island', name: 'Waves Island', booking: '/book?experience=island', lang: 'en', dir: 'ltr', pending: 'Details to be confirmed' },
+    { path: '/ar/beach', name: 'Waves Beach', booking: '/ar/book?experience=beach', lang: 'ar', dir: 'rtl', pending: 'التفاصيل محتاجة تأكيد' },
+    { path: '/ar/island', name: 'Waves Island', booking: '/ar/book?experience=island', lang: 'ar', dir: 'rtl', pending: 'التفاصيل محتاجة تأكيد' },
+  ];
+  for (const destination of destinations) {
+    const html = render(destination.path);
+    assert.ok(html.includes(destination.name), `${destination.path} should identify the selected destination`);
+    assert.ok(html.includes(`href="${destination.booking}"`), `${destination.path} should carry the selection into booking`);
+    assert.ok(html.includes(`lang="${destination.lang}"`), `${destination.path} should expose its page language`);
+    assert.ok(html.includes(`dir="${destination.dir}"`), `${destination.path} should expose its reading direction`);
+    assert.ok(html.includes(destination.pending), `${destination.path} should not present unverified details as facts`);
+  }
 });
 
 test('Arabic booking renders the equivalent route in real RTL rather than English fallback', () => {

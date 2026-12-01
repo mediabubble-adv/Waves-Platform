@@ -4,9 +4,21 @@
     { "path": "/book", "title": "Choose your day — design preview" },
     { "path": "/staff", "title": "Staff check-in — locked preview" },
     { "path": "/pass", "title": "Guest pass — not issued" },
+    { "path": "/beach", "title": "Waves Beach — details preview" },
+    { "path": "/island", "title": "Waves Island — details preview" },
+    { "path": "/about", "title": "About Waves — design preview" },
+    { "path": "/contact", "title": "Contact Waves — preview" },
+    { "path": "/events", "title": "Events — none announced" },
+    { "path": "/news", "title": "News — nothing published yet" },
     { "path": "/ar", "title": "Waves — الشاطئ والجزيرة" },
     { "path": "/ar/book", "title": "اختار يومك — معاينة التصميم" },
     { "path": "/ar/staff", "title": "تسجيل الوصول — معاينة مقفلة" },
-    { "path": "/ar/pass", "title": "تذكرة الضيف — لم تصدر" }
+    { "path": "/ar/pass", "title": "تذكرة الضيف — لم تصدر" },
+    { "path": "/ar/beach", "title": "Waves Beach — معاينة التفاصيل" },
+    { "path": "/ar/island", "title": "Waves Island — معاينة التفاصيل" },
+    { "path": "/ar/about", "title": "عن Waves — معاينة التصميم" },
+    { "path": "/ar/contact", "title": "تواصل مع Waves — معاينة" },
+    { "path": "/ar/events", "title": "الفعاليات — مفيش حاجة لسه" },
+    { "path": "/ar/news", "title": "الأخبار — مفيش منشورات لسه" }
   ]
 }

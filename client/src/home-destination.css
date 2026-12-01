@@ -1,0 +1,145 @@
+/* Homepage and destination pages. Tokens come from styles.css (:root). Spacing follows an 8px rhythm.
+   The page motion (reveals, hovers, tilt, liquid fills) lives in motion.css. */
+
+/* Wave tiles: one full crest and trough per tile, starting and ending at the same height,
+   so repeating them sideways is seamless. Filled to the bottom so the rise never shows a gap. */
+:root {
+  --wave-tile-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 88' preserveAspectRatio='none'%3E%3Cpath d='M0 44 C40 14 80 14 120 44 S200 74 240 44 V88 H0Z' fill='black'/%3E%3C/svg%3E");
+  --wave-tile-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 88' preserveAspectRatio='none'%3E%3Cpath d='M0 52 C50 80 110 80 160 52 S270 24 320 52 V88 H0Z' fill='black'/%3E%3C/svg%3E");
+}
+
+.hm, .dst { --gutter: clamp(24px, 6vw, 96px); overflow-x: hidden; }
+.hm-wrap { width: min(1200px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
+
+/* Wave edge (WaveEdge component, used on destination heroes): two drifting layers. */
+.hm-wave { position: absolute; left: 0; right: 0; bottom: -14px; height: 88px; z-index: 0; pointer-events: none; animation: hm-bob 7s ease-in-out infinite; }
+.hm-wave-layer {
+  position: absolute; inset: 0;
+  background-color: var(--c);
+  -webkit-mask-image: var(--tile); mask-image: var(--tile);
+  -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+  -webkit-mask-position: 0 0; mask-position: 0 0;
+}
+.hm-wave-back { --c: var(--wave-back); --tile: var(--wave-tile-b); -webkit-mask-size: 320px 88px; mask-size: 320px 88px; animation: hm-drift-back 16s linear infinite; }
+.hm-wave-front { --c: var(--wave-front); --tile: var(--wave-tile-a); -webkit-mask-size: 240px 88px; mask-size: 240px 88px; animation: hm-drift-front 9s linear infinite; }
+.tone-shell { --wave-back: rgba(245, 241, 232, .5); --wave-front: #f5f1e8; }
+@keyframes hm-drift-back { to { -webkit-mask-position: -320px 0; mask-position: -320px 0; } }
+@keyframes hm-drift-front { to { -webkit-mask-position: -240px 0; mask-position: -240px 0; } }
+@keyframes hm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* Shared small pieces */
+.hm-tag { display: inline-block; font-size: 11px; letter-spacing: .04em; padding: 8px 14px; border: 1px solid currentColor; border-radius: 999px; line-height: 1; }
+
+/* Homepage intro */
+.hm-intro { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: end; padding-block: clamp(56px, 8vw, 104px) 48px; }
+.hm-intro h1 { font-size: clamp(44px, 5.8vw, 88px); line-height: 1.02; letter-spacing: -.05em; margin-top: 24px; }
+.hm-lede { color: var(--muted); font-size: 17px; line-height: 1.6; max-width: 420px; justify-self: end; }
+
+/* Homepage split: two panels; the wave edge is a mask in motion.css */
+.hm-split { position: relative; display: flex; height: min(74vh, 720px); min-height: 540px; border-block: 1px solid var(--line); }
+.hm-panel {
+  position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: clamp(32px, 4vw, 64px);
+  transition: flex-grow 1400ms cubic-bezier(.2, .8, .2, 1);
+}
+.hm-beach { background: linear-gradient(180deg, #f5f1e8 0%, #e9dfca 100%); color: var(--ink); }
+.hm-island { background: linear-gradient(180deg, #16b8b0 0%, #103e45 100%); color: var(--shell); }
+.hm-panel:is(:hover, :focus-visible) { flex-grow: 1.9; }
+.hm-split:has(.hm-panel:is(:hover, :focus-visible)) .hm-panel:not(:is(:hover, :focus-visible)) { flex-grow: .75; }
+.hm-panel-copy { position: relative; z-index: 1; max-width: 520px; padding-bottom: 88px; }
+.hm-panel-copy h2 { font-size: clamp(56px, 7vw, 112px); line-height: 1; letter-spacing: -.05em; margin-block: 16px 24px; }
+.hm-panel-copy > p:not(.eyebrow) { font-size: 16px; line-height: 1.6; max-width: 380px; }
+.hm-panel-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 32px; }
+
+/* Compare cards */
+.hm-compare { padding-block: clamp(88px, 10vw, 128px); }
+.hm-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 56px; }
+.hm-head h2 { font-size: clamp(40px, 4.6vw, 64px); line-height: 1.08; letter-spacing: -.04em; margin-top: 16px; }
+.hm-head > p:last-child { color: var(--muted); font-size: 16px; }
+.hm-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.hm-card { display: flex; flex-direction: column; gap: 16px; padding: 48px; border-radius: 16px; background: #efe9dc; }
+.hm-card h3 { font-family: Fraunces, Georgia, serif; font-size: 40px; line-height: 1.1; letter-spacing: -.03em; }
+.hm-card > p:not(.eyebrow) { color: var(--muted); }
+.hm-card dl { margin: 8px 0 0; border-top: 1px solid var(--line); }
+.hm-card dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.hm-card dd { margin: 0; color: var(--muted); }
+.hm-card .text-link { margin-top: auto; align-self: flex-start; }
+
+/* Journey */
+.hm-journey { background: var(--ink); color: var(--shell); padding-block: clamp(96px, 10vw, 128px); }
+.hm-journey-inner { display: grid; grid-template-columns: .9fr 1.1fr; gap: 80px; align-items: start; }
+.hm-journey h2 { font-size: clamp(44px, 5vw, 72px); line-height: 1.04; letter-spacing: -.045em; margin-block: 24px; }
+.hm-journey em { color: #bce3d7; font-style: normal; }
+.hm-disclaimer { font-size: 13px; line-height: 1.6; color: #d4e2da; max-width: 360px; }
+.hm-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.hm-steps li { display: grid; grid-template-columns: 72px 1fr; gap: 24px; padding: 32px; border: 1px solid #f5f1e833; border-radius: 16px; }
+.hm-steps h3 { font-size: 22px; margin-bottom: 8px; }
+.hm-steps p { font-size: 14px; line-height: 1.6; color: #d4e2da; }
+
+/* FAQ */
+.hm-faq { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; padding-block: clamp(96px, 10vw, 128px); }
+.hm-faq h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1.08; letter-spacing: -.04em; margin-block: 20px; }
+.hm-faq-items details { border-bottom: 1px solid var(--line); }
+.hm-faq-items details:first-child { border-top: 1px solid var(--line); }
+.hm-faq-items summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; list-style: none; padding-block: 28px; font-size: 17px; cursor: pointer; }
+.hm-faq-items summary::-webkit-details-marker { display: none; }
+.hm-faq-items summary span { font-size: 24px; }
+.hm-faq-items details[open] summary span { transform: rotate(45deg); }
+.hm-faq-items details p { padding-bottom: 28px; font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 640px; }
+
+/* Destination hero */
+.dst-hero { position: relative; min-height: min(92vh, 900px); display: flex; align-items: flex-end; padding: 200px 0 136px; color: var(--shell); overflow: hidden; }
+.dst-bg { position: absolute; inset: 0; }
+.dst-bg-beach { background: radial-gradient(60% 50% at 80% 85%, rgba(233, 223, 202, .45), transparent 70%), linear-gradient(180deg, #103e45 0%, #16b8b0 60%, #103e45 100%); }
+.dst-bg-island { background: radial-gradient(60% 50% at 75% 80%, rgba(202, 227, 221, .45), transparent 70%), linear-gradient(180deg, #103e45 0%, #16b8b0 45%, #0b2f35 100%); }
+.dst-hero-inner { position: relative; z-index: 1; }
+.dst-back { color: var(--shell); opacity: .85; margin-bottom: 48px; }
+.dst-title { font-size: clamp(72px, 10vw, 148px); line-height: .96; letter-spacing: -.055em; margin-block: 24px 28px; }
+.dst-lede { max-width: 520px; font-size: 19px; line-height: 1.6; color: #d4e2da; }
+.dst-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 40px; }
+.dst-hero .button { background: var(--shell); color: var(--ink); border-color: var(--shell); }
+.dst-hero .button:hover:not(:disabled) { background: var(--current); border-color: var(--current); }
+.dst-pending { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #d4e2da; }
+.dst-pending .status-dot { background: var(--shell); }
+
+/* Destination facts */
+.dst-facts { padding-block: clamp(96px, 10vw, 128px); }
+.dst-facts-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 48px; }
+.dst-facts-head h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1.08; letter-spacing: -.04em; margin-top: 16px; }
+.dst-facts-head > p:last-child { color: var(--muted); font-size: 16px; }
+.dst-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.dst-cards li { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 240px; padding: 40px; border-radius: 16px; background: #efe9dc; }
+.dst-cards h3 { font-family: Fraunces, Georgia, serif; font-size: 28px; line-height: 1.15; letter-spacing: -.02em; }
+
+/* Next destination and note */
+.dst-next { display: flex; justify-content: space-between; align-items: center; gap: 48px; padding-block: 64px; border-top: 1px solid var(--line); }
+.dst-next h2 { font-size: clamp(40px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -.04em; margin-top: 16px; }
+.dst-note { padding-bottom: 112px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 1000px) {
+  .hm-intro, .hm-head, .hm-journey-inner, .hm-faq, .dst-facts-head { grid-template-columns: 1fr; gap: 24px; }
+  .hm-lede { justify-self: start; }
+  .hm-cards { grid-template-columns: 1fr; }
+  .dst-cards { grid-template-columns: 1fr; }
+  .dst-cards li { min-height: 0; }
+}
+@media (max-width: 760px) {
+  .hm-split { flex-direction: column; height: auto; min-height: 0; }
+  .hm-panel { flex: none; min-height: 60vh; padding: 40px 24px 32px; }
+  .hm-panel:is(:hover, :focus-visible) { flex-grow: 1; }
+  .hm-panel-copy { padding-bottom: 80px; }
+  .hm-panel-copy h2 { font-size: 56px; }
+  .hm-intro { padding-block: 48px 32px; }
+  .hm-card { padding: 32px 24px; }
+  .hm-card h3 { font-size: 32px; }
+  .hm-steps li { padding: 24px; }
+  .hm-faq, .hm-compare, .hm-journey { padding-block: 72px; }
+  .dst-hero { min-height: 88vh; padding: 136px 0 112px; }
+  .dst-title { font-size: clamp(56px, 16vw, 88px); }
+  .dst-actions { flex-direction: column; align-items: stretch; }
+  .dst-actions .button { justify-content: center; }
+  .dst-next { flex-direction: column; align-items: flex-start; padding-block: 48px; }
+  .dst-facts { padding-block: 72px; }
+  .dst-cards li { padding: 28px 24px; }
+}

@@ -1,6 +1,6 @@
 # Waves v0 brand specification
 
-Direction and new-mark authorization: approved Waves_Website_Implementation_Plan.md, with user response "Approve plan; create a new Waves mark (I’ll provide photos/links when available)". This is a new identity proposal; no official existing logo was found or borrowed.
+Direction and new-mark authorization: approved [Waves_Website_Implementation_Plan.md](../docs/product/Waves_Website_Implementation_Plan.md), with user response "Approve plan; create a new Waves mark (I’ll provide photos/links when available)". This is a new identity proposal; no official existing logo was found or borrowed.
 
 Mark placement: site navigation, booking and staff screen header. Generated paired-current ink symbol on true alpha, 1920 × 1920: client/public/assets/waves-mark.png. Same-aspect 512 × 512 optimized variant: client/public/assets/waves-mark-small.png (46.7 KB), verified RGBA. Word label WAVES is adjacent UI text, not a claimed final wordmark. Created 2026-12-01 using GPT Image 2.5.
 

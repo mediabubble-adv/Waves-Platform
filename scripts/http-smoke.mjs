@@ -18,9 +18,9 @@ for (const { path } of manifest.routes) {
   console.log(`${path} 200`);
 }
 for (const asset of [
-  '/health', '/assets/waves-mark-small.png', '/assets/fonts/fraunces.ttf',
-  '/assets/fonts/dm-sans.ttf', '/assets/fonts/ibm-plex-arabic.ttf',
-  '/assets/fonts/ibm-plex-arabic-medium.ttf', '/src/main.tsx',
+  '/health', '/assets/waves-mark-small.png', '/assets/fonts/fraunces.woff2',
+  '/assets/fonts/dm-sans.woff2', '/assets/fonts/ibm-plex-arabic.woff2',
+  '/assets/fonts/ibm-plex-arabic-medium.woff2', '/src/main.tsx',
 ]) {
   const response = await fetch(origin + asset);
   assert.equal(response.status, 200, asset);

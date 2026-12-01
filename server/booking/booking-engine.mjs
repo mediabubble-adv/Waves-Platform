@@ -1,3 +1,5 @@
+import { deliverOutboxEvent, drainOutbox } from './outbox.mjs';
+
 function stableSerialize(value) {
   if (value === undefined) return 'null';
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
@@ -34,6 +36,7 @@ export function createBookingEngine({
   events,
   clock = () => new Date(),
   instantBookingEnabled = false,
+  partyLimits = { products: {}, sessions: {} },
 }) {
   const inFlight = new Map();
 
@@ -42,6 +45,9 @@ export function createBookingEngine({
     if (existing) {
       if (stableSerialize(submissionDetails(existing)) !== fingerprint) {
         return { outcome: 'conflict', nextAction: 'review_submission' };
+      }
+      if (existing.status === 'confirmed') {
+        await deliverOutbox(confirmationEventId(command.idempotencyKey));
       }
       return resultForExisting(existing);
     }
@@ -54,6 +60,19 @@ export function createBookingEngine({
       return { outcome: 'mode_unavailable', nextAction: 'contact_support' };
     }
 
+    if (command.party?.adults < 1 || command.party?.children < 0 || !Number.isInteger(command.party?.adults) || !Number.isInteger(command.party?.children)) {
+      return { outcome: 'invalid_party', nextAction: 'review_submission' };
+    }
+
+    const sessionMaxPartySize = partyLimits?.sessions?.[command.productId]?.[command.sessionId]?.maxPartySize;
+    const maxPartySize = sessionMaxPartySize ?? partyLimits?.products?.[command.productId]?.maxPartySize;
+    if (!Number.isInteger(maxPartySize) || maxPartySize < 1) {
+      return { outcome: 'party_limit_unconfigured', nextAction: 'contact_support' };
+    }
+    if (Number.isInteger(maxPartySize) && command.party.adults + command.party.children > maxPartySize) {
+      return { outcome: 'party_limit_exceeded', nextAction: 'reduce_party_size' };
+    }
+
     const quote = await inventory.getQuote({
       quoteId: command.quoteId,
       productId: command.productId,
@@ -63,6 +82,10 @@ export function createBookingEngine({
 
     if (!quote || quote.id !== command.quoteId || quote.status !== 'available') {
       return { outcome: 'unavailable', nextAction: 'refresh_availability' };
+    }
+
+    if (command.acceptedPolicyVersion !== quote.policyVersion) {
+      return { outcome: 'terms_changed', nextAction: 'review_terms' };
     }
 
     const createdAt = clock().toISOString();
@@ -104,25 +127,46 @@ export function createBookingEngine({
         : { outcome: 'needs_reconciliation', nextAction: 'contact_support' };
     }
 
+    const saveAttempt = (fields) => reservations.create({
+      ...baseRecord,
+      inventoryReference: inventoryResult.inventoryReference,
+      ...fields,
+    });
+    const unknownPaymentOutcome = async () => {
+      const unknown = await saveAttempt({
+        status: 'payment_unknown',
+        paymentStatus: 'unknown',
+        outcome: 'needs_reconciliation',
+      });
+      return { outcome: 'needs_reconciliation', reservation: structuredClone(unknown), nextAction: 'contact_support' };
+    };
+
     let paymentStatus = 'not_required';
     let paymentReference;
 
     if (quote.paymentRequired) {
-      const paymentResult = await payments.authorize({
-        bookingReference: command.idempotencyKey,
-        amountMinor: quote.amountMinor,
-        currency: quote.currency,
-        idempotencyKey: command.idempotencyKey,
-      });
+      let paymentResult;
+      try {
+        paymentResult = await payments.authorize({
+          bookingReference: command.idempotencyKey,
+          amountMinor: quote.amountMinor,
+          currency: quote.currency,
+          idempotencyKey: command.idempotencyKey,
+        });
+      } catch {
+        return unknownPaymentOutcome();
+      }
 
       if (paymentResult?.status !== 'paid') {
         if (paymentResult?.status === 'failed') {
-          return { outcome: 'payment_failed', nextAction: 'contact_support' };
+          const failed = await saveAttempt({ status: 'payment_failed', paymentStatus: 'failed', outcome: 'payment_failed' });
+          return { outcome: 'payment_failed', reservation: structuredClone(failed), nextAction: 'contact_support' };
         }
         if (paymentResult?.status === 'pending') {
-          return { outcome: 'payment_pending', nextAction: 'check_status' };
+          const pending = await saveAttempt({ status: 'payment_pending', paymentStatus: 'pending', outcome: 'payment_pending' });
+          return { outcome: 'payment_pending', reservation: structuredClone(pending), nextAction: 'check_status' };
         }
-        return { outcome: 'needs_reconciliation', nextAction: 'contact_support' };
+        return unknownPaymentOutcome();
       }
 
       paymentStatus = 'paid';
@@ -130,7 +174,9 @@ export function createBookingEngine({
     }
 
     const confirmedAt = clock().toISOString();
-    const reservation = await reservations.create({
+    const eventId = confirmationEventId(command.idempotencyKey);
+    // The confirmation and its outbox event are saved in one transaction, so neither exists without the other.
+    const reservation = await reservations.confirmWithEvent({
       ...baseRecord,
       status: 'confirmed',
       paymentStatus,
@@ -138,15 +184,28 @@ export function createBookingEngine({
       ...(paymentReference ? { paymentReference } : {}),
       outcome: 'confirmed',
       confirmedAt,
-    });
+    }, { eventId, type: 'reservation.confirmed', occurredAt: confirmedAt });
 
-    await events.publish({
-      type: 'reservation.confirmed',
-      reservationId: reservation.id,
-      occurredAt: confirmedAt,
-    });
-
+    await deliverOutbox(eventId);
     return { outcome: 'confirmed', reservation: structuredClone(reservation) };
+  }
+
+  function confirmationEventId(idempotencyKey) {
+    return `reservation.confirmed:${idempotencyKey}`;
+  }
+
+  // A saved event that fails to reach the bus stays in the outbox; the outbox worker delivers it later.
+  function deliverOutbox(eventId) {
+    return deliverOutboxEvent({ reservations, events }, eventId);
+  }
+
+  // Another process saved this key first. Return its saved result; the winner owns event publication.
+  async function recoverDuplicate(command, fingerprint) {
+    const existing = await reservations.findByIdempotencyKey(command.idempotencyKey);
+    if (!existing || stableSerialize(submissionDetails(existing)) !== fingerprint) {
+      return { outcome: 'conflict', nextAction: 'review_submission' };
+    }
+    return resultForExisting(existing);
   }
 
   function submit(command) {
@@ -165,12 +224,21 @@ export function createBookingEngine({
     }
 
     const entry = { fingerprint, promise: undefined };
-    entry.promise = process(command, fingerprint).finally(() => {
-      if (inFlight.get(key) === entry) inFlight.delete(key);
-    });
+    entry.promise = process(command, fingerprint)
+      .catch((error) => {
+        if (error?.code !== 'DUPLICATE_IDEMPOTENCY_KEY') throw error;
+        return recoverDuplicate(command, fingerprint);
+      })
+      .finally(() => {
+        if (inFlight.get(key) === entry) inFlight.delete(key);
+      });
     inFlight.set(key, entry);
     return entry.promise;
   }
 
-  return { submit };
+  function drainPendingEvents() {
+    return drainOutbox({ reservations, events });
+  }
+
+  return { submit, drainPendingEvents };
 }

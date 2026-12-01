@@ -1,7 +1,7 @@
 # Waves V1 Test-First Strategy
 
 **Status:** Applies to the proposed module specifications.  
-**Immediate focus:** `inventory-booking`; the provider-neutral engine slice is implemented and its seven contract tests pass. Live integration remains unapproved.
+**Immediate focus:** `inventory-booking`; the provider-neutral engine has 24 contract tests, all passing in the focused run on 2026-12-01. Live integration remains unapproved.
 
 ## TDD rule
 
@@ -57,24 +57,17 @@ node --test .\website\tests\booking-engine\booking-engine.test.mjs
 
 **Observed RED → GREEN:** all seven tests first failed at the expected missing `createBookingEngine` export. After adding the provider-neutral engine, all seven pass using in-memory adapters and synthetic guest data. This is unit/contract evidence only; no live inventory, payment, database, or guest data was used.
 
-**Existing suite blockers:** the combined project run passes all seven booking tests but fails the six pre-existing `tests/v0/app.test.tsx` cases because `client/src/App.tsx` is missing. The TypeScript check likewise reports TS2307 for that missing module. The pnpm launcher is denied by the local execution environment, so verification used the installed Node/TypeScript entry points directly. The optional language-server preset also cannot start because `typescript-language-server` is not installed; `node --check` and executable tests were used as fallback checks.
+**Current verification (2026-12-01):** the focused booking-engine run passed 24/24 tests. The combined run of `tests/v0/app.test.tsx`, `tests/v0/server.test.tsx`, `tests/v0/robots.test.tsx`, and the booking-engine suite reported 33/35 passing; the same two local HTTP tests in `tests/v0/server.test.tsx` failed in this environment, one with loopback `EACCES` and one startup assertion while the child process reported that it was listening. The TypeScript check `node node_modules/typescript/bin/tsc --noEmit` and syntax checks for the booking engine/test passed. Node emitted a `DEP0205` deprecation warning. These results do not prove real database persistence or worker recovery.
 
-The six unchanged failing v0 cases are:
+An earlier record of six missing-`App.tsx` failures is historical and is not the current baseline.
 
-1. `home provides equally identifiable Beach and Island booking entry points`
-2. `Arabic booking renders the equivalent route in real RTL rather than English fallback`
-3. `booking v0 cannot submit a reservation or collect personal guest details`
-4. `staff v0 is locked and does not simulate staff authentication or QR validation`
-5. `pass v0 refuses to show a QR without a real confirmed reservation`
-6. `unknown routes render a safe not-found view rather than a booking page`
-
-Core-only JavaScript checking passes with the installed TypeScript compiler's `--allowJs --checkJs --noEmit` options. The project `tsconfig.json` does not enable JavaScript checking, so that separate result is not presented as a successful whole-application typecheck. Production build, live provider integration, and outbox/database guarantees remain unverified.
+Production build, live provider integration, and outbox/database guarantees remain unverified.
 
 ### Follow-on booking tests after the first green slices
 
 - Same idempotency key with materially different product/session/party/quote returns a conflict and does not mutate the first booking.
 - Expired quote, changed terms or changed price forces review/re-acceptance; no stale confirmation.
-- Zero/negative/over-limit party size is rejected using owner-approved limits.
+- Invalid party counts are rejected; total party size (adults plus children) is checked against the configured product cap, with a session cap overriding it. Missing/invalid effective limit configuration fails closed. Production numeric caps remain unapproved.
 - `paymentRequired: false` can confirm without a payment call only when the authoritative inventory source confirms.
 - Provider timeout/unknown result remains non-confirmed and moves to a documented reconciliation/retry path.
 - Replayed or out-of-order payment callback cannot confirm twice or regress a terminal state.
@@ -95,7 +88,7 @@ Before a module slice is complete:
 
 - [x] Its first relevant test was run and observed failing for the intended missing behavior.
 - [x] Minimal production code makes the test pass.
-- [ ] The full project suite passes; the six missing-App v0 failures are reported above.
+- [ ] The full project suite passes; two local HTTP failures (loopback `EACCES` and startup assertion) remain in the current environment, as reported above.
 - [ ] Typecheck/lint/build and integration tests use commands recorded in that module's spec once the stack is selected.
 - [ ] Test mutations that reverse a status branch, drop an event, ignore a duplicate key, or change the snapshot are caught by at least one test.
 - [x] No test depends on production data, live card details, or personal guest information.

@@ -2,7 +2,7 @@ import express from 'express';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { createApp } from './app';
+import { createApp, robotsDirective } from './app';
 
 const production = process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT || (production ? '3000' : ''));
@@ -27,7 +27,7 @@ if (!production) {
   });
   app.use(vite.middlewares);
 } else {
-  app.use(express.static(publicRoot, { index: false }));
+  app.use(express.static(publicRoot, { index: false, maxAge: '1d' }));
 }
 app.use(async (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return res.sendStatus(405);
@@ -38,6 +38,7 @@ app.use(async (req, res, next) => {
     if (vite) html = await vite.transformIndexHtml(req.originalUrl, html);
     const arabic = requested === '/ar' || requested.startsWith('/ar/');
     if (arabic) html = html.replace('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">');
+    html = html.replace('<meta name="robots" content="noindex, nofollow" />', `<meta name="robots" content="${robotsDirective()}" />`);
     res.status(pagePaths.has(requested) ? 200 : 404).type('html').send(html);
   } catch (error) { next(error); }
 });

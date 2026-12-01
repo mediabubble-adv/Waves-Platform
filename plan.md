@@ -1,12 +1,12 @@
 # Waves — approved visual v0
 
-User approved Waves_Website_Implementation_Plan.md in the parent workspace and authorized creating a new Waves mark. Continue that plan, not a new design approval loop. The requested five-step delivery structure is Improvements, Settings, Backend, Marketing, Delivery. Complete only a reviewable visual v0 now and await feedback before full components/backend.
+User approved [Waves_Website_Implementation_Plan.md](../docs/product/Waves_Website_Implementation_Plan.md) and authorized creating a new Waves mark. Continue that plan, not a new design approval loop. The requested five-step delivery structure is Improvements, Settings, Backend, Marketing, Delivery. Complete only a reviewable visual v0 now and await feedback before full components/backend.
 
 ## Current implementation
 
 The managed website is initialized locally in this directory using the flexible template to preserve the existing spec/capability map, tests, and visual-v0 work. Server and shared MySQL are provisioned, but no application tables or migrations have been applied by this task. Automatic publishing is false. Public publishing is not authorized.
 
-React + TypeScript, Vite, Tailwind v4 and Express serve the visual v0. A provider-neutral booking-domain core now passes its in-memory contract tests, but it is not wired to a route, database, inventory provider, or payment provider. Keep tRPC/Drizzle integration for the approved reservation implementation after visual approval and operational contract confirmation. No live booking, contact collection, payment, QR issuance, camera or check-in calls in v0.
+React + TypeScript, Vite, Tailwind v4 and Express serve the visual v0. A provider-neutral booking-domain core now passes its in-memory contract tests, but it is not wired to a route, database, inventory provider, or payment provider. The reservation implementation keeps the current stack (Express and MySQL; Drizzle and tRPC are not adopted, per the owner decision of 1 December 2026) and waits for operational contract confirmation. No live booking, contact collection, payment, QR issuance, camera or check-in calls in v0.
 
 ## Design
 
@@ -16,7 +16,7 @@ Fraunces 400/500 display with DM Sans 400/500/600 Latin UI; IBM Plex Sans Arabic
 
 Design dials: variance 6, motion 4, density 5, asset-dependence 8, fidelity 4. Variance means one offset hero and a wide editorial journey strip, not complex forms. Asset-dependence means visibly labelled empty photo placements awaiting licensed Waves destination shots. Booking and staff surfaces use stable information density instead of oversized marketing layouts.
 
-Home narrative: hero choice → two destination introductions → choose/reserve/arrive journey → FAQ with only process truths → footer. v0 routes: /, /book, /staff and /pass with equivalent /ar routes. Booking shows local-only experience/date/party preference preview, explicitly no reservation or availability. Staff screen shows locked scan/manual controls and no simulated identity. Guest pass displays no QR until real confirmation is possible. Language links preserve the equivalent route and document lang/dir.
+Home narrative: hero choice → two destination introductions → choose/reserve/arrive journey → FAQ with only process truths → footer. v0 routes: /, /book, /staff, /pass, /beach and /island, each with an equivalent /ar route (twelve in total). Booking shows local-only experience/date/party preference preview, explicitly no reservation or availability. Staff screen shows locked scan/manual controls and no simulated identity. Guest pass displays no QR until real confirmation is possible. Language links preserve the equivalent route and document lang/dir.
 
 ## Structure
 
