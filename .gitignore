@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.manus-webdev/
+manus-webdev.json
+*.log
+*.tmp
+.cache/
